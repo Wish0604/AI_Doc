@@ -14,46 +14,60 @@ import {
 
 const curlSnippet = `curl -X POST http://localhost:5000/api/analyze \\
   -H "Content-Type: application/json" \\
-  -d '{"input_type": "website", "value": "https://myproject.com"}'`;
+  -d '{"input_type": "website", "value": "https://my-chatbot-service.com"}'`;
 
 const fetchSnippet = `const response = await fetch("http://localhost:5000/api/analyze", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
     input_type: "problem",
-    value: "Users abandoning onboarding screen after clicking registration"
+    value: "Our RAG chatbot is hallucinating answers when queried about product pricing"
   })
 });
 const report = await response.json();
-console.log(report.predicted_improvement); // Outputs predicted outcome improvement`;
+console.log(report.predicted_improvement); // Outputs estimated reduction in hallucination rate`;
 
 const jsonSnippet = `{
-  "input_type": "website",
-  "value": "https://myproject.com",
-  "category": "UX",
+  "input_type": "problem",
+  "value": "Our RAG chatbot is hallucinating answers when queried about product pricing",
+  "category": "Hallucination",
   "severity": "High",
-  "summary": "Users are abandoning the registration workflow midway...",
-  "confidence": 92,
-  "predicted_improvement": "68%",
+  "summary": "The retrieval-augmented generation (RAG) chatbot generates fabricated metrics and incorrect pricing details. This is caused by deficient document chunking boundaries and unaligned semantic search thresholds.",
+  "confidence": 94,
+  "predicted_improvement": "85%",
   "root_causes": [
     {
-      "cause": "Excessive input fields and complex forms",
-      "likelihood": 88,
-      "explanation": "The user flow requests unnecessary data during initial onboarding..."
+      "cause": "High model temperature configuration",
+      "likelihood": 85,
+      "explanation": "The temperature parameter is set to 1.0 (creative mode) on a factual Q&A task, causing the model to generate random/fabricated tokens."
+    },
+    {
+      "cause": "Unfiltered document chunk retrieval",
+      "likelihood": 78,
+      "explanation": "The vector database returns unrelated text fragments due to a low cosine similarity threshold, feeding garbage context to the LLM."
     }
   ],
   "solutions": {
-    "immediate": ["Remove non-mandatory inputs"],
-    "short_term": ["Implement visual progress indicators"],
-    "long_term": ["Perform user session recordings"]
+    "immediate": [
+      "Lower LLM temperature to 0.0 or 0.2 for strict factual compliance",
+      "Add strict instruction to prompt: 'If you do not know the answer based on context, reply with I do not know.'"
+    ],
+    "short_term": [
+      "Implement a hybrid keyword-semantic search (BM25 + Dense) in the vector store",
+      "Enforce context length limits to prevent document dilution"
+    ],
+    "long_term": [
+      "Set up automatic evaluation testing pipelines (like DeepEval RAG Triad) to score faithfulness",
+      "Fine-tune a smaller model on verified domain-specific factual transcripts"
+    ]
   },
   "reduction_plan": [
     {
       "step": 1,
-      "action": "Remove non-mandatory inputs from the registration form",
+      "action": "Lower LLM temperature to 0.0 or 0.2 for strict factual compliance",
       "priority": "High",
-      "estimated_effort": "2 hours",
-      "impact": "Lowers user onboarding dropouts by 15%."
+      "estimated_effort": "1 hour",
+      "impact": "Reduces hallucination rate by 50% instantly."
     }
   ]
 }`;
@@ -87,11 +101,11 @@ function App() {
     const steps = [
       "Initializing AI Doc Core Auditor...",
       "Executing testing engine simulation...",
-      inputType === 'website' ? "Running simulated Lighthouse and Playwright crawls..." : 
-      inputType === 'github' ? "Scanning repository file tree and package declarations..." : 
-      "Analyzing problem statement heuristics...",
-      "Activating Agent 1: Context Categorizer...",
-      "Activating Agent 2: Root Cause Engine...",
+      inputType === 'website' ? "Scanning website for conversational bots and streaming headers..." : 
+      inputType === 'github' ? "Scanning repository package manifests for RAG/Agent frameworks..." : 
+      "Analyzing AI prompt heuristics...",
+      "Activating Agent 1: Categorizer & Severity Analyzer...",
+      "Activating Agent 2: Root Cause Diagnostic Engine...",
       "Activating Agent 3: Actionable Solutions Generator...",
       "Activating Agent 4: Chronological Reduction Architect...",
       "Activating Agent 5: DeepEval Validation Layer...",
@@ -151,11 +165,11 @@ function App() {
   const loadDemoData = (type: 'problem' | 'website' | 'github') => {
     setInputType(type);
     if (type === 'problem') {
-      setInputValue('Users are abandoning onboarding after registration');
+      setInputValue('Our RAG chatbot is hallucinating answers when queried about product pricing');
     } else if (type === 'website') {
-      setInputValue('https://myproject.com');
+      setInputValue('https://my-chatbot-service.com');
     } else {
-      setInputValue('https://github.com/developer/ai-doc-app');
+      setInputValue('https://github.com/developer/rag-chatbot-langchain');
     }
   };
 
@@ -193,7 +207,7 @@ function App() {
           <div className="logo-container">
             <Layers className="logo-icon" size={28} style={{ color: '#3b82f6' }} />
             <h1 className="logo-text">AI Doc</h1>
-            <span className="logo-badge">MVP</span>
+            <span className="logo-badge">AI Diagnostic</span>
           </div>
 
           <nav className="nav-tabs">
@@ -202,13 +216,13 @@ function App() {
               onClick={() => setActiveTab('analyze')}
             >
               <Cpu size={16} />
-              Analyze Project
+              Analyze AI Project
             </button>
             <button 
               className={`tab-btn ${activeTab === 'dashboard' ? 'active' : ''}`}
               onClick={() => {
                 if (!analysis) {
-                  setError("Please analyze a project problem first to populate the dashboard.");
+                  setError("Please analyze an AI problem first to populate the dashboard.");
                   setActiveTab('analyze');
                 } else {
                   setActiveTab('dashboard');
@@ -234,15 +248,15 @@ function App() {
         {activeTab === 'analyze' && (
           <div className="hero-section">
             <h2 className="hero-title">
-              Discover, Validate, and <span>Reduce</span> Project Impediments
+              Diagnose, Debug, and <span>Reduce</span> AI Project Failures
             </h2>
             <p className="hero-subtitle">
-              AI Doc is a Problem Intelligence Engine that parses project statements, crawled sites, and GitHub repos. It runs automated test checks and orchestrates a multi-agent AI layout to build action plans.
+              AI Doc is a Problem Intelligence Engine built specifically for AI/LLM applications. Diagnose model hallucinations, monthly token over-costing, response latency lags, prompt vulnerability leaks, and vector store retrieval drift.
             </p>
 
             <div className="glass-card" style={{ maxWidth: '680px', margin: '2.5rem auto 0 auto', textAlign: 'left' }}>
               <h3 style={{ marginBottom: '1.25rem', fontSize: '1.1rem', fontWeight: 700, color: '#e5e7eb' }}>
-                Select Input Type
+                Select AI Audit Input
               </h3>
 
               <div className="options-grid">
@@ -251,36 +265,36 @@ function App() {
                   onClick={() => { setInputType('problem'); setInputValue(''); }}
                 >
                   <div className="option-icon"><Sparkles size={20} /></div>
-                  <span className="option-title">Problem Statement</span>
+                  <span className="option-title">AI Problem Description</span>
                 </div>
                 <div 
                   className={`option-selector ${inputType === 'website' ? 'selected' : ''}`}
                   onClick={() => { setInputType('website'); setInputValue(''); }}
                 >
                   <div className="option-icon"><Globe size={20} /></div>
-                  <span className="option-title">Website URL</span>
+                  <span className="option-title">Chatbot / Web URL</span>
                 </div>
                 <div 
                   className={`option-selector ${inputType === 'github' ? 'selected' : ''}`}
                   onClick={() => { setInputType('github'); setInputValue(''); }}
                 >
                   <div className="option-icon"><GitBranch size={20} /></div>
-                  <span className="option-title">GitHub Repository</span>
+                  <span className="option-title">AI GitHub Repository</span>
                 </div>
               </div>
 
               <form onSubmit={handleAnalyze}>
                 <div className="form-group">
                   <label className="form-label">
-                    {inputType === 'problem' && "Describe your problem statement"}
-                    {inputType === 'website' && "Enter live website URL"}
-                    {inputType === 'github' && "Enter public GitHub repository URL"}
+                    {inputType === 'problem' && "Describe your AI problem statement"}
+                    {inputType === 'website' && "Enter live Chatbot application URL"}
+                    {inputType === 'github' && "Enter public AI codebase repository URL"}
                   </label>
                   
                   {inputType === 'problem' ? (
                     <textarea 
                       className="form-input form-textarea"
-                      placeholder="Describe what's failing, e.g., Users are leaving after reaching the registration completion page. We see a 40% bounce rate..."
+                      placeholder="e.g., Our RAG chatbot is hallucinating answers when queried about product pricing. We see a 25% error rate on sales numbers..."
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       required
@@ -290,7 +304,7 @@ function App() {
                     <input 
                       type="url"
                       className="form-input"
-                      placeholder={inputType === 'website' ? "https://myproject.com" : "https://github.com/user/repository"}
+                      placeholder={inputType === 'website' ? "https://my-chatbot-service.com" : "https://github.com/user/ai-repository"}
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       required
@@ -310,11 +324,11 @@ function App() {
                   {loading ? (
                     <>
                       <div className="spinner" style={{ border: '2px solid rgba(255,255,255,0.3)', borderTop: '2px solid #fff', borderRadius: '50%', width: '16px', height: '16px', animation: 'spin 1s linear infinite' }}></div>
-                      <span>Analyzing...</span>
+                      <span>Auditing AI Stack...</span>
                     </>
                   ) : (
                     <>
-                      <span>Analyze Project</span>
+                      <span>Analyze AI Project</span>
                       <ArrowRight size={16} />
                     </>
                   )}
@@ -337,13 +351,13 @@ function App() {
                   </span>
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
                     <button onClick={() => loadDemoData('problem')} className="sol-tab-btn" style={{ fontSize: '0.75rem', padding: '6px 12px' }}>
-                      Problem Demo
+                      Hallucination Demo
                     </button>
                     <button onClick={() => loadDemoData('website')} className="sol-tab-btn" style={{ fontSize: '0.75rem', padding: '6px 12px' }}>
-                      Website Demo
+                      LLM Latency Demo
                     </button>
                     <button onClick={() => loadDemoData('github')} className="sol-tab-btn" style={{ fontSize: '0.75rem', padding: '6px 12px' }}>
-                      GitHub Demo
+                      Model Costing Demo
                     </button>
                   </div>
                 </div>
@@ -377,7 +391,7 @@ function App() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <span style={{ fontSize: '0.7rem', color: '#9ca3af', fontWeight: 600, textTransform: 'uppercase' }}>Reduction Plan Outcome</span>
+                    <span style={{ fontSize: '0.7rem', color: '#9ca3af', fontWeight: 600, textTransform: 'uppercase' }}>Target Reduction</span>
                     <span style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--accent-emerald)', fontFamily: 'Outfit' }}>
                       {analysis.predicted_improvement}
                     </span>
@@ -385,13 +399,13 @@ function App() {
                 </div>
                 <p className="summary-text">{analysis.summary}</p>
                 <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '1.25rem', borderTop: '1px solid var(--border-glass)', paddingTop: '0.75rem' }}>
-                  Audited: <span style={{ fontFamily: 'monospace', color: '#e5e7eb' }}>{analysis.value}</span>
+                  Audited Target: <span style={{ fontFamily: 'monospace', color: '#e5e7eb' }}>{analysis.value}</span>
                 </div>
               </div>
 
               {/* Card 2: Root Causes */}
               <div className="glass-card">
-                <h3 className="overview-title" style={{ marginBottom: '1rem' }}>Root Causes</h3>
+                <h3 className="overview-title" style={{ marginBottom: '1rem' }}>AI Structural Root Causes</h3>
                 <div className="cause-list">
                   {analysis.root_causes && analysis.root_causes.map((rc: any, idx: number) => (
                     <div key={idx} className="cause-card">
@@ -436,7 +450,7 @@ function App() {
               {analysis.input_type === 'website' && analysis.testing_results?.lighthouse && (
                 <div className="glass-card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <h3 className="overview-title">Lighthouse Audits</h3>
+                    <h3 className="overview-title">Lighthouse Audits (Web Chat widget)</h3>
                     <span className="badge" style={{ background: 'rgba(96, 165, 250, 0.1)', color: 'var(--accent-blue)', border: '1px solid rgba(96, 165, 250, 0.2)' }}>
                       CRAWLED
                     </span>
@@ -471,21 +485,26 @@ function App() {
 
                   {analysis.testing_results.playwright && (
                     <>
-                      <h4 style={{ fontSize: '0.9rem', color: '#e5e7eb', marginBottom: '0.5rem', fontWeight: 700 }}>Playwright Core Audits</h4>
-                      <div className="playwright-summary">
-                        <div className="stat-box">
-                          <div className="stat-num text-pass">{analysis.testing_results.playwright.tests_passed}</div>
-                          <div className="stat-lbl">Flow Steps Checked</div>
+                      <h4 style={{ fontSize: '0.9rem', color: '#e5e7eb', marginBottom: '0.5rem', fontWeight: 700 }}>Playwright Conversation Audits</h4>
+                      
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem', marginBottom: '1rem', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border-glass)', padding: '0.75rem', borderRadius: '10px', textAlign: 'center' }}>
+                        <div>
+                          <span style={{ display: 'block', fontSize: '0.7rem', color: '#9ca3af', fontWeight: 600 }}>Chatbot Found</span>
+                          <span style={{ fontSize: '1rem', fontWeight: 800, color: analysis.testing_results.playwright.interactive_elements?.chatbotFound ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
+                            {analysis.testing_results.playwright.interactive_elements?.chatbotFound ? 'YES' : 'NO'}
+                          </span>
                         </div>
-                        <div className="stat-box">
-                          <div className="stat-num text-fail">{analysis.testing_results.playwright.tests_failed}</div>
-                          <div className="stat-lbl">Defects Triggered</div>
+                        <div>
+                          <span style={{ display: 'block', fontSize: '0.7rem', color: '#9ca3af', fontWeight: 600 }}>Streaming Headers</span>
+                          <span style={{ fontSize: '1rem', fontWeight: 800, color: analysis.testing_results.lighthouse.details?.hasStreaming ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
+                            {analysis.testing_results.lighthouse.details?.hasStreaming ? 'ACTIVE' : 'MISSING'}
+                          </span>
                         </div>
-                        <div className="stat-box">
-                          <div className="stat-num" style={{ color: 'var(--accent-blue)' }}>
-                            {analysis.testing_results.playwright.interactive_elements?.buttons || 0}
-                          </div>
-                          <div className="stat-lbl">Buttons Evaluated</div>
+                        <div>
+                          <span style={{ display: 'block', fontSize: '0.7rem', color: '#9ca3af', fontWeight: 600 }}>Latency Estimate</span>
+                          <span style={{ fontSize: '1rem', fontWeight: 800, color: analysis.testing_results.lighthouse.details?.estimatedLatencyMs > 2000 ? 'var(--accent-rose)' : 'var(--accent-emerald)' }}>
+                            {analysis.testing_results.lighthouse.details?.estimatedLatencyMs}ms
+                          </span>
                         </div>
                       </div>
                       
@@ -493,11 +512,6 @@ function App() {
                         {analysis.testing_results.playwright.findings && analysis.testing_results.playwright.findings.map((f: string, idx: number) => (
                           <div key={idx} className="bullet-item item-warn">{f}</div>
                         ))}
-                        {analysis.testing_results.lighthouse.details && (
-                          <div className="bullet-item item-check">
-                            Layout payload size is {analysis.testing_results.lighthouse.details.pageSizeKb} KB; identified {analysis.testing_results.lighthouse.details.scriptsCount} Javascript blocks and {analysis.testing_results.lighthouse.details.stylesheetsCount} CSS resources.
-                          </div>
-                        )}
                       </div>
                     </>
                   )}
@@ -508,7 +522,7 @@ function App() {
               {analysis.input_type === 'github' && analysis.testing_results?.github_scanner && (
                 <div className="glass-card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <h3 className="overview-title">Repository Scan</h3>
+                    <h3 className="overview-title">Repository AI Scan</h3>
                     <span className="badge" style={{ background: 'rgba(167, 139, 250, 0.1)', color: 'var(--accent-purple)', border: '1px solid rgba(167, 139, 250, 0.2)' }}>
                       GitHub API
                     </span>
@@ -516,24 +530,16 @@ function App() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
                     <div style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border-glass)', padding: '0.875rem', borderRadius: '10px' }}>
-                      <span style={{ display: 'block', fontSize: '0.75rem', color: '#9ca3af', fontWeight: 600 }}>Project Meta</span>
+                      <span style={{ display: 'block', fontSize: '0.75rem', color: '#9ca3af', fontWeight: 600 }}>AI Framework Architecture</span>
                       <strong style={{ display: 'block', fontSize: '1.1rem', color: '#fff', marginTop: '0.25rem' }}>
-                        {analysis.testing_results.github_scanner.repo_info?.framework || 'React/Node'}
+                        {analysis.testing_results.github_scanner.repo_info?.framework || 'Standard API'}
                       </strong>
-                      <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                        Files Count: {analysis.testing_results.github_scanner.repo_info?.filesCount || 0}
-                      </span>
                     </div>
                     <div style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border-glass)', padding: '0.875rem', borderRadius: '10px' }}>
-                      <span style={{ display: 'block', fontSize: '0.75rem', color: '#9ca3af', fontWeight: 600 }}>Standard Audits</span>
-                      <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.25rem', flexWrap: 'wrap' }}>
-                        <span className="badge" style={{ fontSize: '0.65rem', background: analysis.testing_results.github_scanner.repo_info?.hasReadme ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)', color: analysis.testing_results.github_scanner.repo_info?.hasReadme ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
-                          README
-                        </span>
-                        <span className="badge" style={{ fontSize: '0.65rem', background: analysis.testing_results.github_scanner.repo_info?.hasGitignore ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)', color: analysis.testing_results.github_scanner.repo_info?.hasGitignore ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
-                          GITIGNORE
-                        </span>
-                      </div>
+                      <span style={{ display: 'block', fontSize: '0.75rem', color: '#9ca3af', fontWeight: 600 }}>AI Project Status</span>
+                      <span className="badge" style={{ marginTop: '0.25rem', fontSize: '0.7rem', background: analysis.testing_results.github_scanner.repo_info?.isAiProject ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)', color: analysis.testing_results.github_scanner.repo_info?.isAiProject ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
+                        {analysis.testing_results.github_scanner.repo_info?.isAiProject ? 'AI dependencies confirmed' : 'No AI dependencies found'}
+                      </span>
                     </div>
                   </div>
 
@@ -554,13 +560,13 @@ function App() {
                       <span className={`gauge-value ${getScoreColorClass(analysis.testing_results.github_scanner.analysis?.dependencyScore || 80)}`}>
                         {analysis.testing_results.github_scanner.analysis?.dependencyScore || 80}
                       </span>
-                      <span className="gauge-label">Dependencies</span>
+                      <span className="gauge-label">AI config</span>
                     </div>
                     <div className="gauge-item">
                       <span className={`gauge-value ${getScoreColorClass(analysis.testing_results.github_scanner.analysis?.securityScore || 80)}`}>
                         {analysis.testing_results.github_scanner.analysis?.securityScore || 80}
                       </span>
-                      <span className="gauge-label">Security</span>
+                      <span className="gauge-label">Key Security</span>
                     </div>
                   </div>
 
@@ -695,7 +701,7 @@ function App() {
               Developer API References
             </h2>
             <p className="hero-subtitle" style={{ textAlign: 'left', margin: '0 0 2rem 0' }}>
-              Integrate AI Doc's multi-agent problem solver and validation audits into your own CI/CD pipelines, DevOps tooling, or automated quality reporting services.
+              Integrate AI Doc's multi-agent problem solver and validation audits into your own AI LLMOps workflows, pipeline monitoring tools, or static validation scripts.
             </p>
 
             <div style={{ borderBottom: '1px solid var(--border-glass)', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
@@ -726,7 +732,7 @@ function App() {
                   <td className="api-param-name">value</td>
                   <td className="api-param-type">string</td>
                   <td>Yes</td>
-                  <td>The text description, web link, or repository URL to scan.</td>
+                  <td>The AI problem text description, live chatbot site, or LLM code repo URL.</td>
                 </tr>
               </tbody>
             </table>

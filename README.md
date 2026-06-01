@@ -1,27 +1,28 @@
 # AI Doc — Project Problem Analyzer, Solver & Reducer
 
-**AI Doc** is a Problem Intelligence Engine that analyzes project problems, discovers root causes, verifies findings using simulated/real testing tools, generates solutions, and creates measurable reduction plans.
+**AI Doc** is a specialized AI Diagnostic Engine that analyzes, detects, solves, and reduces AI-specific system failures (such as model hallucinations, monthly token over-costing, response streaming latency, prompt injections, and vector database/RAG search drift).
 
 ---
 
 ## 📌 Problem Being Solved
 
-Developers, startups, and product teams face significant friction when trying to resolve project bottlenecks. They often struggle to:
-- **Identify Root Causes**: Tracing a user symptom (e.g., "high onboarding bounce rate") back to specific UX or code-level deficiencies.
-- **Prioritize Fixes**: Knowing which actions yield the highest return relative to implementation effort.
-- **Validate Solutions**: Objectively proving that a bug has been fixed without manual click-testing.
-- **Estimate Impact**: Measuring the percentage improvement on core product metrics post-remediation.
-
-Traditional tools are fragmented: analytics tools only *detect*, testing suites only *validate*, and chatbots only *suggest*. **AI Doc** unifies these stages into a single, cohesive workflow.
+AI applications, chatbots, and RAG pipelines pose unique operational and quality challenges that standard performance and static analysis tools cannot address:
+- **Model Hallucinations**: Conversational agents generating incorrect, fabricated, or ungrounded responses in production.
+- **LLM Over-Costing & Token Overhead**: System prompt bloat, lack of semantic caching, and unpruned message history causing monthly API bills to spike.
+- **Response Streaming Latency**: Chat systems blocking user experience by waiting to generate complete response packages instead of streaming tokens dynamically.
+- **Prompt Injection & Security**: Jailbreaks allowing unauthorized users to reveal core system instructions or execute forbidden commands.
+- **RAG & Vector Search Drift**: Stale embeddings or poorly calibrated chunking sizes returning irrelevant context to the model prompt.
 
 ---
 
 ## 💡 The Solution
 
-AI Doc combines automated technical audits with a structured, multi-agent AI pipeline:
-1. **Multi-Input Ingestion**: Accept a natural language problem statement, a web application URL, or a GitHub repository link.
-2. **Automated Testing Layer**: Crawls live websites (simulated Lighthouse accessibility/performance metrics and Playwright interaction tests) or scans repository files via the GitHub API to gather objective data.
-3. **Sequential Multi-Agent Pipeline**: Coordinates five specialized AI agents to analyze, locate causes, generate immediate and long-term remedies, formulate a prioritized timeline, and self-validate output confidence.
+AI Doc unifies visual chat widgets analysis, repository framework scanning, and a multi-agent AI pipeline to diagnose and resolve these issues:
+1. **Multi-Input Ingestion**: Accepts natural language descriptions of AI problems, live chatbot web links, or AI repository URLs.
+2. **Automated Testing Layer**: 
+   - **Web Auditing**: Crawls live site widgets to scan for conversational interfaces, checks server streaming connectivity, and estimates time-to-first-token.
+   - **Repository Scanner**: Reads codebase structure and package manifests via the GitHub API to detect LLM SDKs, vector database packages, caching, and active evaluation libraries.
+3. **Sequential Multi-Agent Pipeline**: Coordinates five specialized agents powered by Gemini to categorize severity, diagnose architectural root causes, compile immediately applicable solutions, format a step-by-step impact reduction plan, and self-validate output confidence.
 
 ---
 
@@ -59,9 +60,9 @@ graph TD
                           v                              v
            +--------------+--------------+       +-------+---------------+
            |    Automated Auditing       |       |  Multi-Agent Engine   |
-           | - Web DOM Crawler (LH)      |       | - Gemini API          |
-           | - Interaction Crawl (PW)    |       | - Sequence Controller |
-           | - GitHub Repository Scanner |       | - Simulation Fallback |
+           | - Chatbot Crawler           |       | - Gemini API          |
+           | - Streaming Check           |       | - Sequence Controller |
+           | - LLM Dependency Scanner    |       | - Simulation Fallback |
            +--------------+--------------+       +-------+---------------+
                           |                              |
                           +--------------+---------------+
@@ -75,15 +76,15 @@ graph TD
 ## 🛠️ Technology Stack
 
 ### Backend
-- **Node.js & Express.js**: Handles CORS, middleware, API routing, and server execution.
-- **Gemini API SDK (`@google/generative-ai`)**: Coordinates the sequential LLM agent network.
-- **GitHub REST API & Fetch DOM Scanner**: Runs structural audits on target URLs and repositories.
+- **Node.js & Express.js**: Server API foundation.
+- **Gemini API SDK (`@google/generative-ai`)**: Executes the 5-stage agent pipeline.
+- **GitHub REST API & Fetch DOM Scanner**: Evaluates model configuration manifests and chat performance metrics.
 
 ### Frontend
-- **React & TypeScript**: Powers UI state, conditional routing, and reactive panels.
-- **Vite**: Ultra-fast hot-module reloading and asset bundling.
-- **Vanilla CSS (Glassmorphism)**: Tailored design system with CSS custom properties, glowing gradient backdrops, code themes, custom scrollbars, and micro-animations.
-- **Lucide Icons**: Premium, lightweight vector icons.
+- **React & TypeScript**: Interactive user interface.
+- **Vite**: Hot-module bundling engine.
+- **Vanilla CSS (Glassmorphism)**: Customized theme incorporating visual wow elements, glowing backdrops, dark themes, and responsive design layouts.
+- **Lucide Icons**: Premium UI vectors.
 
 ---
 
@@ -99,7 +100,7 @@ cd server
 # Install dependencies
 npm install
 
-# (Optional) Add your Gemini API key to server/.env:
+# Add your Gemini API key to server/.env:
 # GEMINI_API_KEY=your_key_here
 
 # Start the server on port 5000
@@ -122,7 +123,7 @@ npm run dev
 
 ## 🔮 Future Scope
 
-1. **Active Playwright / Lighthouse Runner**: Integrate headless Chromium instances on the server to execute physical Playwright script files and full Lighthouse CLI audits.
-2. **Deep GitHub Repo Integration**: Clone targets locally to perform deep Abstract Syntax Tree (AST) analysis, security vulnerability scanning, and package update diagnostics.
-3. **DeepEval & Langfuse Integration**: Integrate real DeepEval validation testing suites and Langfuse LLM monitoring dashboards for production trace-tracking and response scoring.
-4. **CI/CD Integration**: Develop an official GitHub Action that triggers AI Doc audits automatically on Pull Requests to flag regression risks.
+1. **Active LLM Response Evaluators**: Integrate real evaluation scripts (like DeepEval's faithfulness and toxicity checks) directly into the API endpoint to run on live site chatbot prompts.
+2. **Local Repository AST Scans**: Parse source code imports and functions to detect hardcoded LLM configurations and prompt security risks.
+3. **LLMOps Gateway Integrations**: Set up active callback links to connect with Langfuse or Helicone tracking endpoints to import production traces automatically.
+4. **Automated CI/CD Actions**: Publish a GitHub Action that scans prompts and configs on every repository commit to prevent regression failures.
