@@ -285,13 +285,7 @@ function App() {
             </div>
 
             <nav className="nav-tabs">
-              <button 
-                className={`tab-btn ${activeTab === 'intro' ? 'active' : ''}`}
-                onClick={() => setActiveTab('intro')}
-              >
-                <Sparkles size={15} />
-                <span>Overview</span>
-              </button>
+
 
               <button 
                 className={`tab-btn ${activeTab === 'analyze' || activeTab === 'dashboard' ? 'active' : ''}`}
