@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
 import { runMultiAgentAnalysis } from './agents.js';
 import { analyzeWebsite, analyzeGithub } from './testing.js';
 
@@ -9,9 +11,16 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const __dirname = path.resolve();
+const auditsDir = path.join(__dirname, 'public', 'audits');
+if (!fs.existsSync(auditsDir)) {
+  fs.mkdirSync(auditsDir, { recursive: true });
+}
+
 // Enable CORS for all routes (important for React development server)
 app.use(cors());
 app.use(express.json());
+app.use('/audits', express.static(path.join(__dirname, 'public', 'audits')));
 
 // Log incoming requests
 app.use((req, res, next) => {
@@ -31,7 +40,7 @@ app.get('/api/status', (req, res) => {
 
 // Primary Endpoint: POST /api/analyze
 app.post('/api/analyze', async (req, res) => {
-  const { input_type, value } = req.body;
+  const { input_type, value, feedback } = req.body;
 
   // Basic validation
   if (!input_type || !value) {
@@ -55,7 +64,7 @@ app.post('/api/analyze', async (req, res) => {
     // Phase 1: Real/Simulated Testing Audits (if applicable)
     if (input_type === 'website') {
       console.log('Running website crawler and auditor...');
-      testingResults = await analyzeWebsite(value);
+      testingResults = await analyzeWebsite(value, feedback || []);
     } else if (input_type === 'github') {
       console.log('Scanning public GitHub repository...');
       testingResults = await analyzeGithub(value);

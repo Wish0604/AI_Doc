@@ -18,3 +18,6 @@ client/.env
 .DS_Store
 *.log
 Thumbs.db
+
+# Generated audit artifacts
+server/public/audits/

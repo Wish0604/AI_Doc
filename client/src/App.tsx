@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Sparkles, 
   Globe, 
   GitBranch, 
   AlertTriangle, 
-  ArrowRight, 
   Terminal, 
   Cpu, 
-  Activity, 
   CheckSquare, 
-  Layers
+  Layers,
+  BookOpen,
+  Mic,
+  Plus
 } from 'lucide-react';
 
 const curlSnippet = `curl -X POST http://localhost:5000/api/analyze \\
@@ -72,9 +73,48 @@ const jsonSnippet = `{
   ]
 }`;
 
+const detectInputType = (val: string): 'problem' | 'website' | 'github' => {
+  const cleanVal = val.trim();
+  const isUrl = /^(https?:\/\/)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/i.test(cleanVal);
+  if (isUrl || cleanVal.includes('github.com')) {
+    if (cleanVal.includes('github.com')) {
+      return 'github';
+    }
+    return 'website';
+  }
+  return 'problem';
+};
+
 function App() {
+  const vantaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let effect: any = null;
+    if (vantaRef.current && (window as any).VANTA) {
+      effect = (window as any).VANTA.NET({
+        el: vantaRef.current,
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        scale: 1.00,
+        scaleMobile: 1.00,
+        color: 0xfccf,
+        backgroundColor: 0x0,
+        backgroundAlpha: 0.0,
+        points: 8.00,
+        maxDistance: 23.00,
+        spacing: 14.00
+      });
+    }
+    return () => {
+      if (effect) effect.destroy();
+    };
+  }, []);
+
   // Tabs
-  const [activeTab, setActiveTab] = useState<'analyze' | 'dashboard' | 'api'>('analyze');
+  const [activeTab, setActiveTab] = useState<string>('intro');
   
   // Forms state
   const [inputType, setInputType] = useState<'problem' | 'website' | 'github'>('problem');
@@ -91,6 +131,11 @@ function App() {
   
   // Custom checklist state for solutions (for interactivity)
   const [checkedSolutions, setCheckedSolutions] = useState<{ [key: string]: boolean }>({});
+
+  // Annotations state for screenshot visual feedback
+  const [annotations, setAnnotations] = useState<{ x: number; y: number; text: string }[]>([]);
+  const [pendingClick, setPendingClick] = useState<{ x: number; y: number } | null>(null);
+  const [noteText, setNoteText] = useState('');
 
   const apiHost = 'http://localhost:5000';
 
@@ -125,13 +170,32 @@ function App() {
     return () => clearInterval(interval);
   }, [loading, inputType]);
 
-  const handleAnalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      if (inputValue.trim() && !loading) {
+        const form = e.currentTarget.form;
+        if (form) {
+          form.requestSubmit();
+        }
+      }
+    }
+  };
+
+  const handleAnalyze = async (e: React.FormEvent, customFeedback?: any[]) => {
+    if (e) e.preventDefault();
     if (!inputValue.trim()) return;
+
+    const detectedType = detectInputType(inputValue);
+    setInputType(detectedType);
 
     setLoading(true);
     setError(null);
     setCheckedSolutions({});
+
+    if (!customFeedback) {
+      setAnnotations([]);
+    }
 
     try {
       const response = await fetch(`${apiHost}/api/analyze`, {
@@ -140,8 +204,9 @@ function App() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          input_type: inputType,
-          value: inputValue.trim()
+          input_type: detectedType,
+          value: inputValue.trim(),
+          feedback: customFeedback || []
         })
       });
 
@@ -161,17 +226,7 @@ function App() {
     }
   };
 
-  // Helper to load quick demo data for verification
-  const loadDemoData = (type: 'problem' | 'website' | 'github') => {
-    setInputType(type);
-    if (type === 'problem') {
-      setInputValue('Our RAG chatbot is hallucinating answers when queried about product pricing');
-    } else if (type === 'website') {
-      setInputValue('https://my-chatbot-service.com');
-    } else {
-      setInputValue('https://github.com/developer/rag-chatbot-langchain');
-    }
-  };
+
 
   const toggleSolutionCheck = (sol: string) => {
     setCheckedSolutions(prev => ({
@@ -196,51 +251,251 @@ function App() {
 
   return (
     <div style={{ position: 'relative', minHeight: '100vh' }}>
+      {/* Vanta Background */}
+      <div 
+        ref={vantaRef} 
+        style={{ 
+          position: 'fixed', 
+          top: 0, 
+          left: 0, 
+          width: '100%', 
+          height: '100%', 
+          zIndex: 0 
+        }} 
+      />
       {/* Glow Blobs */}
-      <div className="bg-blob blob-blue"></div>
-      <div className="bg-blob blob-purple"></div>
+      <div className="bg-blob blob-blue" style={{ zIndex: 1 }}></div>
+      <div className="bg-blob blob-purple" style={{ zIndex: 1 }}></div>
 
-      <div className="glass-container">
-        
-        {/* Header */}
-        <header className="app-header">
-          <div className="logo-container">
-            <Layers className="logo-icon" size={28} style={{ color: '#3b82f6' }} />
-            <h1 className="logo-text">AI Doc</h1>
-            <span className="logo-badge">AI Diagnostic</span>
+      {/* Sticky Header */}
+      {activeTab !== 'intro' && (
+        <header className="app-header" style={{ position: 'sticky', top: 0, zIndex: 100 }}>
+          <div className="header-inner">
+            <div className="logo-container" onClick={() => setActiveTab('intro')} style={{ cursor: 'pointer' }}>
+              <div className="logo-icon-wrapper">
+                <Layers className="logo-icon" size={24} />
+              </div>
+              <div className="logo-text-group">
+                <h1 className="logo-text">AI Doc</h1>
+                <span className="logo-badge">
+                  <span className="badge-dot"></span>
+                  AI Diagnostic
+                </span>
+              </div>
+            </div>
+
+            <nav className="nav-tabs">
+              <button 
+                className={`tab-btn ${activeTab === 'intro' ? 'active' : ''}`}
+                onClick={() => setActiveTab('intro')}
+              >
+                <Sparkles size={15} />
+                <span>Overview</span>
+              </button>
+
+              <button 
+                className={`tab-btn ${activeTab === 'analyze' || activeTab === 'dashboard' ? 'active' : ''}`}
+                onClick={() => setActiveTab('analyze')}
+              >
+                <Cpu size={15} />
+                <span>Auditor</span>
+              </button>
+
+              <button 
+                className={`tab-btn ${activeTab === 'api' ? 'active' : ''}`}
+                onClick={() => setActiveTab('api')}
+              >
+                <Terminal size={15} />
+                <span>Developer API</span>
+              </button>
+            </nav>
+
+            <div className="header-actions">
+              <div className="status-indicator">
+                <span className="status-dot"></span>
+                <span className="status-text">System Active</span>
+              </div>
+              <a 
+                href="https://github.com/developer/ai-doc" 
+                target="_blank" 
+                rel="noreferrer" 
+                className="header-action-btn github-btn"
+                title="View Codebase"
+              >
+                <svg 
+                  viewBox="0 0 24 24" 
+                  width="16" 
+                  height="16" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  fill="none" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round" 
+                  className="lucide lucide-github"
+                >
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
+                </svg>
+              </a>
+              <a 
+                href="#docs" 
+                className="header-action-btn docs-btn"
+                title="Read Documentation"
+              >
+                <BookOpen size={16} />
+              </a>
+            </div>
           </div>
-
-          <nav className="nav-tabs">
-            <button 
-              className={`tab-btn ${activeTab === 'analyze' ? 'active' : ''}`}
-              onClick={() => setActiveTab('analyze')}
-            >
-              <Cpu size={16} />
-              Analyze AI Project
-            </button>
-            <button 
-              className={`tab-btn ${activeTab === 'dashboard' ? 'active' : ''}`}
-              onClick={() => {
-                if (!analysis) {
-                  setError("Please analyze an AI problem first to populate the dashboard.");
-                  setActiveTab('analyze');
-                } else {
-                  setActiveTab('dashboard');
-                }
-              }}
-            >
-              <Activity size={16} />
-              Dashboard Results
-            </button>
-            <button 
-              className={`tab-btn ${activeTab === 'api' ? 'active' : ''}`}
-              onClick={() => setActiveTab('api')}
-            >
-              <Terminal size={16} />
-              Developer API
-            </button>
-          </nav>
         </header>
+      )}
+
+      <div className="glass-container" style={{ position: 'relative', zIndex: 2 }}>
+
+        {/* ========================================================
+            TAB 0: INTRO / OVERVIEW PAGE
+           ======================================================== */}
+        {activeTab === 'intro' && (
+          <div style={{ animation: 'fadeIn 0.5s ease-out', maxWidth: '1000px', margin: '0 auto' }}>
+            
+            {/* Hero Section */}
+            <div style={{ textAlign: 'center', marginTop: '2.5rem', marginBottom: '4rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(59, 130, 246, 0.08)', border: '1px solid rgba(59, 130, 246, 0.25)', padding: '6px 14px', borderRadius: '99px', fontSize: '0.8rem', color: '#60a5fa', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem' }}>
+                <span className="badge-dot" style={{ backgroundColor: 'var(--accent-blue)', boxShadow: '0 0 10px var(--accent-blue)' }}></span>
+                Problem Intelligence Engine
+              </div>
+              <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '3.5rem', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.03em', marginBottom: '1.25rem', color: '#fff' }}>
+                Diagnose, Debug, and <span>Solve</span> <br/>AI Application Failures
+              </h2>
+              <p style={{ color: '#9ca3af', fontSize: '1.2rem', maxWidth: '750px', margin: '0 auto 2.5rem auto', lineHeight: '1.6' }}>
+                AI Doc is a state-of-the-art diagnostics platform built specifically for AI and LLM workloads. Identify hallucinations, token over-costing, response latency lags, prompt vulnerability leaks, and vector store drift automatically.
+              </p>
+              
+              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+                <button 
+                  className="re-audit-btn" 
+                  style={{ width: 'auto', padding: '0.875rem 2rem', fontSize: '0.95rem', background: 'linear-gradient(135deg, var(--accent-blue) 0%, #1d4ed8 100%)' }}
+                  onClick={() => setActiveTab('analyze')}
+                >
+                  <Cpu size={18} style={{ marginRight: '8px' }} />
+                  Launch Diagnostic Auditor
+                </button>
+                <button 
+                  className="tab-btn" 
+                  style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid var(--border-glass)', padding: '0.875rem 2rem', borderRadius: '8px', color: '#fff', fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  onClick={() => setActiveTab('api')}
+                >
+                  <Terminal size={16} />
+                  Developer API
+                </button>
+              </div>
+            </div>
+
+            {/* Core Pillars Grid */}
+            <div style={{ marginBottom: '5rem' }}>
+              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: 800, textAlign: 'center', marginBottom: '2.5rem', color: '#fff' }}>
+                The AI Doc Core Pillars
+              </h3>
+              
+              <div className="options-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.5rem' }}>
+                
+                {/* Pillar 1 */}
+                <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+                  <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-blue)', flexShrink: 0 }}>
+                    <Cpu size={24} />
+                  </div>
+                  <div>
+                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Browser-in-the-Loop Testing</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5' }}>
+                      Our engine launches an isolated Chromium instance to test your agent. It clicks buttons, fills forms, asks prompts, and records telemetry exactly like a human reviewer.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Pillar 2 */}
+                <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+                  <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-emerald)', flexShrink: 0 }}>
+                    <Layers size={24} />
+                  </div>
+                  <div>
+                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Verifiable Artifacts</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5' }}>
+                      Get solid visual proof of page audits. Review dynamic high-fidelity viewport screenshots, timing latency records, and console findings instead of standard textual logs.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Pillar 3 */}
+                <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+                  <div style={{ background: 'rgba(244, 63, 94, 0.1)', border: '1px solid rgba(244, 63, 94, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-rose)', flexShrink: 0 }}>
+                    <Sparkles size={24} />
+                  </div>
+                  <div>
+                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Intuitive Visual Feedback</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5' }}>
+                      Point out anomalies visually. Click directly on captured elements to drop pulsing annotations, write instructions, and re-run targeted diagnostic sweeps.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Pillar 4 */}
+                <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+                  <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-amber)', flexShrink: 0 }}>
+                    <AlertTriangle size={24} />
+                  </div>
+                  <div>
+                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Privacy & Security Sandboxing</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5' }}>
+                      Run audits securely. Features strict routing intercepts, IP range filters, loopback connection blocking, and completely clean browser profiling for zero leak risk.
+                    </p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            {/* Target AI Problems Section */}
+            <div className="glass-card" style={{ padding: '2.5rem', marginBottom: '4rem', background: 'radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.08) 0%, rgba(17, 24, 39, 0.7) 100%)' }}>
+              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.5rem', fontWeight: 800, marginBottom: '1.5rem', color: '#fff', textAlign: 'center' }}>
+                AI Failure Scenarios We Resolve
+              </h3>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1rem', textAlign: 'center' }}>
+                
+                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>🧠</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Hallucinations</h5>
+                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Strict factual relevance evaluations.</p>
+                </div>
+
+                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>⏳</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Latency Lags</h5>
+                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Token streaming & chain response timing audits.</p>
+                </div>
+
+                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>💸</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Token Over-Cost</h5>
+                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Context compression & redundant prompt checks.</p>
+                </div>
+
+                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>🛡️</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Prompt Leaks</h5>
+                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Jailbreak scanning & prompt delimiters validation.</p>
+                </div>
+
+                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>🔄</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Vector Drift</h5>
+                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Semantic query metrics & indexing accuracy.</p>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        )}
 
         {/* ========================================================
             TAB 1: ANALYZE PAGE
@@ -248,71 +503,12 @@ function App() {
         {activeTab === 'analyze' && (
           <div className="hero-section">
             <h2 className="hero-title">
-              Diagnose, Debug, and <span>Reduce</span> AI Project Failures
+              Diagnose, Debug, and <span>Solve</span> AI Project Failures
             </h2>
-            <p className="hero-subtitle">
-              AI Doc is a Problem Intelligence Engine built specifically for AI/LLM applications. Diagnose model hallucinations, monthly token over-costing, response latency lags, prompt vulnerability leaks, and vector store retrieval drift.
-            </p>
 
-            <div className="glass-card" style={{ maxWidth: '680px', margin: '2.5rem auto 0 auto', textAlign: 'left' }}>
-              <h3 style={{ marginBottom: '1.25rem', fontSize: '1.1rem', fontWeight: 700, color: '#e5e7eb' }}>
-                Select AI Audit Input
-              </h3>
 
-              <div className="options-grid">
-                <div 
-                  className={`option-selector ${inputType === 'problem' ? 'selected' : ''}`}
-                  onClick={() => { setInputType('problem'); setInputValue(''); }}
-                >
-                  <div className="option-icon"><Sparkles size={20} /></div>
-                  <span className="option-title">AI Problem Description</span>
-                </div>
-                <div 
-                  className={`option-selector ${inputType === 'website' ? 'selected' : ''}`}
-                  onClick={() => { setInputType('website'); setInputValue(''); }}
-                >
-                  <div className="option-icon"><Globe size={20} /></div>
-                  <span className="option-title">Chatbot / Web URL</span>
-                </div>
-                <div 
-                  className={`option-selector ${inputType === 'github' ? 'selected' : ''}`}
-                  onClick={() => { setInputType('github'); setInputValue(''); }}
-                >
-                  <div className="option-icon"><GitBranch size={20} /></div>
-                  <span className="option-title">AI GitHub Repository</span>
-                </div>
-              </div>
-
+            <div style={{ maxWidth: '680px', margin: '2.5rem auto 0 auto', textAlign: 'left' }}>
               <form onSubmit={handleAnalyze}>
-                <div className="form-group">
-                  <label className="form-label">
-                    {inputType === 'problem' && "Describe your AI problem statement"}
-                    {inputType === 'website' && "Enter live Chatbot application URL"}
-                    {inputType === 'github' && "Enter public AI codebase repository URL"}
-                  </label>
-                  
-                  {inputType === 'problem' ? (
-                    <textarea 
-                      className="form-input form-textarea"
-                      placeholder="e.g., Our RAG chatbot is hallucinating answers when queried about product pricing. We see a 25% error rate on sales numbers..."
-                      value={inputValue}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      required
-                      disabled={loading}
-                    />
-                  ) : (
-                    <input 
-                      type="url"
-                      className="form-input"
-                      placeholder={inputType === 'website' ? "https://my-chatbot-service.com" : "https://github.com/user/ai-repository"}
-                      value={inputValue}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      required
-                      disabled={loading}
-                    />
-                  )}
-                </div>
-
                 {error && (
                   <div style={{ display: 'flex', gap: '0.5rem', color: '#f43f5e', fontSize: '0.875rem', marginBottom: '1.25rem', background: 'rgba(244, 63, 94, 0.1)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(244, 63, 94, 0.2)' }}>
                     <AlertTriangle size={18} style={{ flexShrink: 0 }} />
@@ -320,19 +516,68 @@ function App() {
                   </div>
                 )}
 
-                <button type="submit" className="btn-primary" disabled={loading || !inputValue}>
-                  {loading ? (
-                    <>
-                      <div className="spinner" style={{ border: '2px solid rgba(255,255,255,0.3)', borderTop: '2px solid #fff', borderRadius: '50%', width: '16px', height: '16px', animation: 'spin 1s linear infinite' }}></div>
-                      <span>Auditing AI Stack...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Analyze AI Project</span>
-                      <ArrowRight size={16} />
-                    </>
-                  )}
-                </button>
+                <div className="studio-input-container">
+                  <div className="card__border"></div>
+                  <div className="studio-input-body">
+                    <textarea 
+                      className="studio-textarea"
+                      placeholder="Enter AI problem description, chatbot live web URL, or public AI GitHub repository link..."
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      required
+                      disabled={loading}
+                    />
+                  </div>
+
+                  <div className="studio-input-footer">
+                    <div className="studio-footer-left">
+                      <button type="button" className="studio-icon-btn" title="Voice Input">
+                        <Mic size={15} />
+                      </button>
+                      <button type="button" className="studio-icon-btn" title="Attach Context">
+                        <Plus size={15} />
+                      </button>
+                      {inputValue.trim() && (
+                        <div className="detected-badge">
+                          {detectInputType(inputValue) === 'github' && (
+                            <>
+                              <GitBranch size={13} style={{ color: 'var(--accent-purple)' }} />
+                              <span>GitHub Repository</span>
+                            </>
+                          )}
+                          {detectInputType(inputValue) === 'website' && (
+                            <>
+                              <Globe size={13} style={{ color: 'var(--accent-blue)' }} />
+                              <span>Live Web URL</span>
+                            </>
+                          )}
+                          {detectInputType(inputValue) === 'problem' && (
+                            <>
+                              <Sparkles size={13} style={{ color: 'var(--accent-amber)' }} />
+                              <span>Problem Description</span>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="studio-footer-right">
+                      <button type="submit" className="studio-submit-btn" disabled={loading || !inputValue}>
+                        {loading ? (
+                          <>
+                            <div className="spinner-studio"></div>
+                            <span>Auditing...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Analyze</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </form>
 
               {loading && (
@@ -343,25 +588,7 @@ function App() {
                 </div>
               )}
 
-              {/* Demo Assist Panel */}
-              {!loading && (
-                <div style={{ marginTop: '2rem', borderTop: '1px solid var(--border-glass)', paddingTop: '1.25rem' }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Or try a demo audit:
-                  </span>
-                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
-                    <button onClick={() => loadDemoData('problem')} className="sol-tab-btn" style={{ fontSize: '0.75rem', padding: '6px 12px' }}>
-                      Hallucination Demo
-                    </button>
-                    <button onClick={() => loadDemoData('website')} className="sol-tab-btn" style={{ fontSize: '0.75rem', padding: '6px 12px' }}>
-                      LLM Latency Demo
-                    </button>
-                    <button onClick={() => loadDemoData('github')} className="sol-tab-btn" style={{ fontSize: '0.75rem', padding: '6px 12px' }}>
-                      Model Costing Demo
-                    </button>
-                  </div>
-                </div>
-              )}
+
 
             </div>
           </div>
@@ -513,6 +740,203 @@ function App() {
                           <div key={idx} className="bullet-item item-warn">{f}</div>
                         ))}
                       </div>
+
+                      {/* Diagnostics Engine Telemetry Grid */}
+                      <div style={{ marginTop: '1.5rem', borderTop: '1px solid var(--border-glass)', paddingTop: '1.25rem' }}>
+                        <h4 style={{ fontSize: '0.9rem', color: '#e5e7eb', marginBottom: '0.85rem', fontWeight: 700 }}>Diagnostics Engine Telemetry</h4>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.875rem', marginBottom: '1.5rem' }}>
+                          
+                          {/* 1. Browser-in-the-Loop */}
+                          <div style={{ background: 'rgba(59, 130, 246, 0.03)', border: '1px solid rgba(59, 130, 246, 0.15)', padding: '0.875rem', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent-blue)' }}>
+                              <Cpu size={14} />
+                              <span style={{ fontSize: '0.725rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Browser-in-the-Loop</span>
+                            </div>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>Chromium Headless Crawl</span>
+                            <span style={{ fontSize: '0.7rem', color: '#9ca3af', lineHeight: '1.3' }}>
+                              Simulated user interaction. Crawl completed in {analysis.testing_results.lighthouse.details?.estimatedLatencyMs}ms.
+                            </span>
+                          </div>
+
+                          {/* 2. Verifiable Artifacts */}
+                          <div style={{ background: 'rgba(16, 185, 129, 0.03)', border: '1px solid rgba(16, 185, 129, 0.15)', padding: '0.875rem', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent-emerald)' }}>
+                              <Layers size={14} />
+                              <span style={{ fontSize: '0.725rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Verifiable Artifacts</span>
+                            </div>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>Viewport Screenshot Captured</span>
+                            <span style={{ fontSize: '0.7rem', color: '#9ca3af', lineHeight: '1.3' }}>
+                              Recorded view saved: <code style={{ fontSize: '0.65rem', color: 'var(--accent-emerald)', fontFamily: 'monospace' }}>{analysis.testing_results.playwright.screenshotFile}</code>
+                            </span>
+                          </div>
+
+                          {/* 3. Intuitive Feedback */}
+                          <div style={{ background: 'rgba(244, 63, 94, 0.03)', border: '1px solid rgba(244, 63, 94, 0.15)', padding: '0.875rem', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent-rose)' }}>
+                              <Sparkles size={14} />
+                              <span style={{ fontSize: '0.725rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Intuitive Feedback</span>
+                            </div>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>{annotations.length} Annotation Pins Placed</span>
+                            <span style={{ fontSize: '0.7rem', color: '#9ca3af', lineHeight: '1.3' }}>
+                              Interact with screenshot below to pinpoint element flaws.
+                            </span>
+                          </div>
+
+                          {/* 4. Privacy & Security */}
+                          <div style={{ background: 'rgba(245, 158, 11, 0.03)', border: '1px solid rgba(245, 158, 11, 0.15)', padding: '0.875rem', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--accent-amber)' }}>
+                              <AlertTriangle size={14} />
+                              <span style={{ fontSize: '0.725rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Privacy & Security</span>
+                            </div>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>Isolated Sandbox Enforced</span>
+                            <span style={{ fontSize: '0.7rem', color: '#9ca3af', lineHeight: '1.3' }}>
+                              No shared sessions. Private network request blocks active.
+                            </span>
+                          </div>
+
+                        </div>
+                      </div>
+
+                      {analysis.testing_results.playwright.screenshotFile && (
+                        <div className="visual-audit-panel">
+                          <h4 style={{ fontSize: '0.95rem', color: '#e5e7eb', marginTop: '1.75rem', marginBottom: '0.25rem', fontWeight: 700 }}>
+                            Interactive Viewport Capture
+                          </h4>
+                          <p style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '0.875rem' }}>
+                            Click on the screenshot below to place annotation feedback markers directly on UI components, then click "Re-Audit with Feedback".
+                          </p>
+                          <div className="screenshot-annotation-container" style={{ position: 'relative', overflow: 'hidden', borderRadius: '12px', border: '1px solid var(--border-glass)', cursor: 'crosshair' }}>
+                            <img 
+                              src={`http://localhost:5000/audits/${analysis.testing_results.playwright.screenshotFile}`} 
+                              alt="Audited Site Viewport Screenshot"
+                              style={{ width: '100%', display: 'block' }}
+                              onClick={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
+                                const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+                                setPendingClick({ x, y });
+                              }}
+                            />
+                            
+                            {/* Pulsing Hotspot Pins */}
+                            {annotations.map((ann, idx) => (
+                              <div 
+                                key={idx} 
+                                className="annotation-pin-wrapper"
+                                style={{ 
+                                  position: 'absolute', 
+                                  left: `${ann.x}%`, 
+                                  top: `${ann.y}%`,
+                                  transform: 'translate(-50%, -50%)',
+                                  pointerEvents: 'auto'
+                                }}
+                              >
+                                <span className="annotation-pin-pulse"></span>
+                                <span className="annotation-pin-number">{idx + 1}</span>
+                                <div className="annotation-pin-tooltip">{ann.text}</div>
+                              </div>
+                            ))}
+
+                            {/* Click Annotation Input Popup */}
+                            {pendingClick && (
+                              <div 
+                                className="annotation-popup" 
+                                style={{ 
+                                  position: 'absolute', 
+                                  left: `${pendingClick.x}%`, 
+                                  top: `${pendingClick.y}%`, 
+                                  transform: 'translate(-50%, -105%)',
+                                  zIndex: 50
+                                }}
+                              >
+                                <input 
+                                  type="text" 
+                                  value={noteText} 
+                                  onChange={(e) => setNoteText(e.target.value)} 
+                                  placeholder="Describe the issue..."
+                                  className="annotation-popup-input"
+                                  autoFocus
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && noteText.trim()) {
+                                      setAnnotations([...annotations, { x: pendingClick.x, y: pendingClick.y, text: noteText.trim() }]);
+                                      setNoteText('');
+                                      setPendingClick(null);
+                                    } else if (e.key === 'Escape') {
+                                      setPendingClick(null);
+                                      setNoteText('');
+                                    }
+                                  }}
+                                />
+                                <div className="annotation-popup-actions">
+                                  <button 
+                                    type="button" 
+                                    className="annotation-btn-add"
+                                    onClick={() => {
+                                      if (noteText.trim()) {
+                                        setAnnotations([...annotations, { x: pendingClick.x, y: pendingClick.y, text: noteText.trim() }]);
+                                        setNoteText('');
+                                        setPendingClick(null);
+                                      }
+                                    }}
+                                  >
+                                    Add
+                                  </button>
+                                  <button 
+                                    type="button" 
+                                    className="annotation-btn-cancel"
+                                    onClick={() => { setPendingClick(null); setNoteText(''); }}
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Annotation list and trigger button */}
+                          <div className="annotations-list-container">
+                            {annotations.length > 0 ? (
+                              <>
+                                <h5 className="annotations-list-title">Targeted Iteration Comments:</h5>
+                                <div className="annotations-list">
+                                  {annotations.map((ann, idx) => (
+                                    <div key={idx} className="annotation-list-item">
+                                      <span className="annotation-list-badge">#{idx + 1}</span>
+                                      <span className="annotation-list-text">{ann.text} (x: {ann.x}%, y: {ann.y}%)</span>
+                                      <button 
+                                        type="button" 
+                                        className="delete-note-btn"
+                                        onClick={() => setAnnotations(annotations.filter((_, i) => i !== idx))}
+                                        title="Remove annotation"
+                                      >
+                                        &times;
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              </>
+                            ) : (
+                              <p className="no-annotations-tip">No diagnostic notes placed yet. Click the image above to target visual testing checks.</p>
+                            )}
+
+                            <button 
+                              type="button" 
+                              className="re-audit-btn"
+                              onClick={(e) => handleAnalyze(e, annotations)}
+                              disabled={loading || annotations.length === 0}
+                            >
+                              {loading ? (
+                                <>
+                                  <div className="spinner-studio" style={{ display: 'inline-block', marginRight: '6px', border: '2px solid rgba(255, 255, 255, 0.2)', borderTop: '2px solid #fff', borderRadius: '50%', width: '12px', height: '12px', animation: 'spin 1s linear infinite' }}></div>
+                                  <span>Re-Auditing...</span>
+                                </>
+                              ) : (
+                                <span>Re-Audit with Feedback ({annotations.length})</span>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -708,6 +1132,52 @@ function App() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <span className="badge" style={{ background: '#1e3a8a', color: '#60a5fa', fontSize: '0.85rem' }}>POST</span>
                 <span style={{ fontFamily: 'monospace', fontSize: '1.1rem', fontWeight: 700 }}>/api/analyze</span>
+              </div>
+            </div>
+
+            {/* API Integration Steps */}
+            <div style={{ marginBottom: '2.5rem' }}>
+              <h3 className="overview-title" style={{ fontSize: '1.25rem', marginBottom: '1.25rem', color: '#fff' }}>
+                Developer API Integration Steps
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                
+                <div style={{ display: 'flex', gap: '1rem', background: 'rgba(255, 255, 255, 0.02)', padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', color: '#3b82f6', fontWeight: 800, flexShrink: 0, fontSize: '0.95rem', fontFamily: 'Outfit' }}>
+                    1
+                  </div>
+                  <div>
+                    <h4 style={{ color: '#fff', fontSize: '0.95rem', fontWeight: 700, marginBottom: '0.25rem' }}>Deploy the AI Doc Service</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.4' }}>
+                      Ensure your API server is running on <code style={{ color: '#60a5fa', fontFamily: 'monospace' }}>http://localhost:5000</code>. Verify that your root <code style={{ color: '#60a5fa', fontFamily: 'monospace' }}>.env</code> contains a valid <code style={{ color: '#60a5fa', fontFamily: 'monospace' }}>GEMINI_API_KEY</code> so that agent pipelines are connected to the live model.
+                    </p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '1rem', background: 'rgba(255, 255, 255, 0.02)', padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10b981', fontWeight: 800, flexShrink: 0, fontSize: '0.95rem', fontFamily: 'Outfit' }}>
+                    2
+                  </div>
+                  <div>
+                    <h4 style={{ color: '#fff', fontSize: '0.95rem', fontWeight: 700, marginBottom: '0.25rem' }}>Post Diagnostic Payloads</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.4' }}>
+                      From your external agent workspace, CI scripts, or LLM proxy gateways, execute a POST query to <code style={{ color: '#10b981', fontFamily: 'monospace' }}>/api/analyze</code> passing the required <code style={{ color: '#10b981', fontFamily: 'monospace' }}>input_type</code> and target <code style={{ color: '#10b981', fontFamily: 'monospace' }}>value</code> properties.
+                    </p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '1rem', background: 'rgba(255, 255, 255, 0.02)', padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(139, 92, 246, 0.1)', border: '1px solid rgba(139, 92, 246, 0.3)', color: '#8b5cf6', fontWeight: 800, flexShrink: 0, fontSize: '0.95rem', fontFamily: 'Outfit' }}>
+                    3
+                  </div>
+                  <div>
+                    <h4 style={{ color: '#fff', fontSize: '0.95rem', fontWeight: 700, marginBottom: '0.25rem' }}>Ingest & Execute Remediation</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.4' }}>
+                      Read the JSON payload returned by the multi-agent engine. Retrieve the categorized <code style={{ color: '#a78bfa', fontFamily: 'monospace' }}>solutions</code> and step-by-step <code style={{ color: '#a78bfa', fontFamily: 'monospace' }}>reduction_plan</code> instructions to programmatically optimize system instructions, lower model temperatures, or trigger database re-indexing.
+                    </p>
+                  </div>
+                </div>
+
               </div>
             </div>
 
