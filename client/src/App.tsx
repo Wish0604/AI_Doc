@@ -115,6 +115,7 @@ function App() {
 
   // Tabs
   const [activeTab, setActiveTab] = useState<string>('intro');
+  const [sandboxTab, setSandboxTab] = useState<'crawler' | 'pinning' | 'sandbox'>('crawler');
   
   // Forms state
   const [inputType, setInputType] = useState<'problem' | 'website' | 'github'>('problem');
@@ -348,26 +349,33 @@ function App() {
         {/* ========================================================
             TAB 0: INTRO / OVERVIEW PAGE
            ======================================================== */}
+        {/* ========================================================
+            TAB 0: INTRO / OVERVIEW PAGE (Restructured & Interactive)
+           ======================================================== */}
         {activeTab === 'intro' && (
-          <div style={{ animation: 'fadeIn 0.5s ease-out', maxWidth: '1000px', margin: '0 auto' }}>
+          <div style={{ animation: 'fadeIn 0.5s ease-out', maxWidth: '1100px', margin: '0 auto' }}>
             
             {/* Hero Section */}
-            <div style={{ textAlign: 'center', marginTop: '2.5rem', marginBottom: '4rem' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(59, 130, 246, 0.08)', border: '1px solid rgba(59, 130, 246, 0.25)', padding: '6px 14px', borderRadius: '99px', fontSize: '0.8rem', color: '#60a5fa', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1.5rem' }}>
-                <span className="badge-dot" style={{ backgroundColor: 'var(--accent-blue)', boxShadow: '0 0 10px var(--accent-blue)' }}></span>
-                Problem Intelligence Engine
+            <div style={{ textAlign: 'center', marginTop: '3.5rem', marginBottom: '4rem', position: 'relative' }}>
+              <div style={{ position: 'absolute', top: '-10%', left: '50%', transform: 'translate(-50%, -50%)', width: '300px', height: '300px', background: 'radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%)', filter: 'blur(40px)', zIndex: -1 }}></div>
+              
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', background: 'rgba(99, 102, 241, 0.08)', border: '1px solid rgba(99, 102, 241, 0.25)', padding: '8px 16px', borderRadius: '99px', fontSize: '0.825rem', color: '#a5b4fc', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '1.75rem', boxShadow: '0 4px 12px rgba(99, 102, 241, 0.05)' }}>
+                <span className="badge-dot" style={{ backgroundColor: 'var(--accent-purple)', boxShadow: '0 0 10px var(--accent-purple)' }}></span>
+                AI Application Diagnostic Center
               </div>
-              <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '3.5rem', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.03em', marginBottom: '1.25rem', color: '#fff' }}>
-                Diagnose, Debug, and <span>Solve</span> <br/>AI Application Failures
+              <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '3.75rem', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.03em', marginBottom: '1.5rem', color: '#fff' }}>
+                Diagnose, Verify & Harden <br />
+                <span style={{ background: 'linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>LLM Application Failures</span>
               </h2>
-              <p style={{ color: '#9ca3af', fontSize: '1.2rem', maxWidth: '750px', margin: '0 auto 2.5rem auto', lineHeight: '1.6' }}>
-                AI Doc is a state-of-the-art diagnostics platform built specifically for AI and LLM workloads. Identify hallucinations, token over-costing, response latency lags, prompt vulnerability leaks, and vector store drift automatically.
+              <p style={{ color: '#9ca3af', fontSize: '1.25rem', maxWidth: '800px', margin: '0 auto 3rem auto', lineHeight: '1.6', fontWeight: 400 }}>
+                AI Doc runs end-to-end automated diagnostics on your chatbots, agents, and RAG systems. 
+                Identify hallucinations, latency bottlenecks, token leaks, and vector database drift in real-time.
               </p>
               
-              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', gap: '1.25rem', justifyContent: 'center' }}>
                 <button 
                   className="re-audit-btn" 
-                  style={{ width: 'auto', padding: '0.875rem 2rem', fontSize: '0.95rem', background: 'linear-gradient(135deg, var(--accent-blue) 0%, #1d4ed8 100%)' }}
+                  style={{ width: 'auto', padding: '0.95rem 2.25rem', fontSize: '0.975rem', background: 'linear-gradient(135deg, var(--accent-blue) 0%, #1d4ed8 100%)', boxShadow: '0 4px 20px rgba(59, 130, 246, 0.35)' }}
                   onClick={() => setActiveTab('analyze')}
                 >
                   <Cpu size={18} style={{ marginRight: '8px' }} />
@@ -375,71 +383,236 @@ function App() {
                 </button>
                 <button 
                   className="tab-btn" 
-                  style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid var(--border-glass)', padding: '0.875rem 2rem', borderRadius: '8px', color: '#fff', fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid var(--border-glass)', padding: '0.95rem 2.25rem', borderRadius: '8px', color: '#fff', fontSize: '0.975rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', transition: 'var(--transition-smooth)' }}
                   onClick={() => setActiveTab('api')}
                 >
                   <Terminal size={16} />
-                  Developer API
+                  Developer API Docs
                 </button>
               </div>
             </div>
 
-            {/* Core Pillars Grid */}
+            {/* Interactive Diagnostics Simulator */}
+            <div className="glass-card" style={{ padding: '2rem', marginBottom: '5rem', border: '1px solid rgba(255, 255, 255, 0.08)', background: 'rgba(11, 15, 25, 0.6)', borderRadius: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '1.25rem' }}>
+                <div>
+                  <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.35rem', fontWeight: 800, color: '#fff', margin: 0 }}>
+                    Interactive Diagnostics Simulator
+                  </h3>
+                  <p style={{ color: '#9ca3af', fontSize: '0.825rem', margin: '4px 0 0 0' }}>
+                    Select a tab below to simulate how the AI Doc audit system inspects your live chatbot.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', background: 'rgba(0,0,0,0.35)', padding: '4px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <button 
+                    type="button"
+                    style={{ background: sandboxTab === 'crawler' ? 'rgba(59,130,246,0.15)' : 'transparent', border: '1px solid ' + (sandboxTab === 'crawler' ? 'rgba(59,130,246,0.3)' : 'transparent'), color: sandboxTab === 'crawler' ? '#60a5fa' : '#9ca3af', padding: '6px 14px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', transition: 'var(--transition-smooth)' }}
+                    onClick={() => setSandboxTab('crawler')}
+                  >
+                    <Cpu size={13} />
+                    1. Headless Crawler
+                  </button>
+                  <button 
+                    type="button"
+                    style={{ background: sandboxTab === 'pinning' ? 'rgba(236,72,153,0.15)' : 'transparent', border: '1px solid ' + (sandboxTab === 'pinning' ? 'rgba(236,72,153,0.3)' : 'transparent'), color: sandboxTab === 'pinning' ? '#f472b6' : '#9ca3af', padding: '6px 14px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', transition: 'var(--transition-smooth)' }}
+                    onClick={() => setSandboxTab('pinning')}
+                  >
+                    <Sparkles size={13} />
+                    2. Visual Pins
+                  </button>
+                  <button 
+                    type="button"
+                    style={{ background: sandboxTab === 'sandbox' ? 'rgba(16,185,129,0.15)' : 'transparent', border: '1px solid ' + (sandboxTab === 'sandbox' ? 'rgba(16,185,129,0.3)' : 'transparent'), color: sandboxTab === 'sandbox' ? '#34d399' : '#9ca3af', padding: '6px 14px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', transition: 'var(--transition-smooth)' }}
+                    onClick={() => setSandboxTab('sandbox')}
+                  >
+                    <AlertTriangle size={13} />
+                    3. Network Sandbox
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '350px 1fr', gap: '2rem', minHeight: '320px' }}>
+                {/* Left Side: Summary details */}
+                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  {sandboxTab === 'crawler' && (
+                    <div style={{ animation: 'fadeIn 0.3s ease-out' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--accent-blue)', letterSpacing: '0.05em' }}>Automated Testing</span>
+                      <h4 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 700, margin: '8px 0 12px 0' }}>Browser-in-the-Loop Crawler</h4>
+                      <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5', margin: 0 }}>
+                        The Auditor initiates a real-time headless Chromium agent to audit your site. 
+                        It scans elements, discovers inputs, triggers conversational queries, and records performance metrics automatically.
+                      </p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '1.25rem', color: '#60a5fa', fontSize: '0.8rem', fontWeight: 600 }}>
+                        <span className="badge-dot" style={{ backgroundColor: 'var(--accent-blue)' }}></span>
+                        Active Instance: Chromium Headless v122
+                      </div>
+                    </div>
+                  )}
+                  {sandboxTab === 'pinning' && (
+                    <div style={{ animation: 'fadeIn 0.3s ease-out' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--accent-rose)', letterSpacing: '0.05em' }}>Visual Validation</span>
+                      <h4 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 700, margin: '8px 0 12px 0' }}>Interactive Hotspot Pins</h4>
+                      <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5', margin: 0 }}>
+                        Review dynamic viewport screenshots captured during the crawl. Click anywhere on the layout to place coordinate hotspot feedback pins, and enter remarks to submit back for LLM re-alignment.
+                      </p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '1.25rem', color: '#f472b6', fontSize: '0.8rem', fontWeight: 600 }}>
+                        <span className="badge-dot" style={{ backgroundColor: 'var(--accent-rose)' }}></span>
+                        Interactive Annotation Grid Active
+                      </div>
+                    </div>
+                  )}
+                  {sandboxTab === 'sandbox' && (
+                    <div style={{ animation: 'fadeIn 0.3s ease-out' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--accent-emerald)', letterSpacing: '0.05em' }}>Secure Sandbox</span>
+                      <h4 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 700, margin: '8px 0 12px 0' }}>Request Intercept Shield</h4>
+                      <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5', margin: 0 }}>
+                        We intercept and sand box outbound request flows from the isolated browser. 
+                        Prevents private subnet requests, loopback DB exposures, or client cookies from leaking.
+                      </p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '1.25rem', color: '#34d399', fontSize: '0.8rem', fontWeight: 600 }}>
+                        <span className="badge-dot" style={{ backgroundColor: 'var(--accent-emerald)' }}></span>
+                        IP Subnet Guard Active: RFC1918 Blocked
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Right Side: Visual simulator frame */}
+                <div style={{ background: '#05070f', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '12px', padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  {sandboxTab === 'crawler' && (
+                    <div style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#9ca3af', lineHeight: '1.5', maxHeight: '280px', overflowY: 'auto', textAlign: 'left', animation: 'fadeIn 0.3s ease-out' }}>
+                      <div style={{ color: '#34d399', fontWeight: 700, marginBottom: '6px' }}>&gt; Initializing browser audit context...</div>
+                      <div>[info] Launching sandboxed browser sandbox-chromium-1...</div>
+                      <div>[info] Target host resolved: demo-agent.ai (IP: 74.125.19.147)</div>
+                      <div style={{ color: '#60a5fa' }}>[crawler] Executing page check: https://demo-agent.ai/home</div>
+                      <div>[crawler] Discovered input selector [id=query-field] - active</div>
+                      <div>[crawler] Simulating conversation trigger...</div>
+                      <div style={{ color: '#f59e0b' }}>[telemetry] Query submitted: "How do I upgrade to standard subscription?"</div>
+                      <div>[telemetry] Latency: 2420ms | Tokens parsed: 120</div>
+                      <div style={{ color: '#a78bfa' }}>[save] Saved viewport layout screenshot: audits/screenshot_demo.png</div>
+                      <div style={{ color: '#34d399', fontWeight: 700, marginTop: '6px' }}>&gt; Audit sequence complete. Viewport ready.</div>
+                    </div>
+                  )}
+
+                  {sandboxTab === 'pinning' && (
+                    <div style={{ position: 'relative', width: '100%', height: '240px', background: 'rgba(255, 255, 255, 0.02)', border: '1px dashed rgba(255,255,255,0.1)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', animation: 'fadeIn 0.3s ease-out' }}>
+                      {/* Mock UI Frame */}
+                      <div style={{ width: '85%', height: '80%', background: '#090d16', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '6px', padding: '10px', display: 'flex', flexDirection: 'column', gap: '8px', filter: 'blur(0.2px)' }}>
+                        <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '6px' }}>
+                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444' }}></span>
+                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#f59e0b' }}></span>
+                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }}></span>
+                        </div>
+                        <div style={{ height: '35px', background: 'rgba(255,255,255,0.03)', borderRadius: '4px', display: 'flex', alignItems: 'center', padding: '0 8px', fontSize: '0.65rem', color: '#6b7280' }}>
+                          Chatbot Response Area
+                        </div>
+                        <div style={{ height: '40px', background: 'rgba(239, 68, 68, 0.05)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '4px', display: 'flex', alignItems: 'center', padding: '0 8px', fontSize: '0.65rem', color: '#f87171' }}>
+                          "Standard plan is $49/month. Sign up here..."
+                        </div>
+                      </div>
+
+                      {/* Pulsing Pin #1 */}
+                      <div className="annotation-pin-pulse" style={{ position: 'absolute', left: '72%', top: '60%', backgroundColor: 'var(--accent-rose)', width: '22px', height: '22px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer', boxShadow: '0 0 10px rgba(244, 63, 94, 0.6)' }} title="Hallucinated price value">
+                        1
+                      </div>
+
+                      {/* Tooltip Overlay Mockup */}
+                      <div style={{ position: 'absolute', top: '55%', left: '20%', background: 'rgba(17, 24, 39, 0.95)', border: '1px solid rgba(244, 63, 94, 0.4)', borderRadius: '6px', padding: '8px 12px', width: '220px', zIndex: 10, boxShadow: '0 4px 15px rgba(0,0,0,0.5)', textAlign: 'left' }}>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#f43f5e', marginBottom: '2px' }}>Annotation #1: Hallucination</div>
+                        <div style={{ fontSize: '0.65rem', color: '#d1d5db', lineHeight: '1.3' }}>
+                          "The chatbot incorrectly quotes $49/mo instead of $29/mo."
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {sandboxTab === 'sandbox' && (
+                    <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: '#9ca3af', lineHeight: '1.6', textAlign: 'left', animation: 'fadeIn 0.3s ease-out' }}>
+                      <div style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '6px', marginBottom: '8px', color: '#10b981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span className="badge-dot" style={{ backgroundColor: 'var(--accent-emerald)', width: '8px', height: '8px' }}></span>
+                        PROXY ROUTING SHIELD ACTIVE
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: '#ef4444' }}>[BLOCKED] localhost:3000/api/config</span>
+                        <span style={{ color: '#6b7280' }}>127.0.0.1 (Intercept)</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: '#ef4444' }}>[BLOCKED] 192.168.1.1/admin</span>
+                        <span style={{ color: '#6b7280' }}>Private subnet filter</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: '#34d399' }}>[ALLOWED] api.anthropic.com/v1/messages</span>
+                        <span style={{ color: '#6b7280' }}>Pass-through resolved</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: '#34d399' }}>[ALLOWED] github.com/login/oauth</span>
+                        <span style={{ color: '#6b7280' }}>Pass-through resolved</span>
+                      </div>
+                      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '6px', marginTop: '8px', fontSize: '0.7rem', color: '#6b7280', textAlign: 'center' }}>
+                        Sandbox Security Index: 100% Isolated
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Bento Grid: Core Pillars */}
             <div style={{ marginBottom: '5rem' }}>
               <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: 800, textAlign: 'center', marginBottom: '2.5rem', color: '#fff' }}>
-                The AI Doc Core Pillars
+                AI Doc Core Features
               </h3>
               
-              <div className="options-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.5rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
                 
-                {/* Pillar 1 */}
-                <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                  <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-blue)', flexShrink: 0 }}>
-                    <Cpu size={24} />
+                {/* Bento Card 1: Wide Layout */}
+                <div className="glass-card" style={{ gridColumn: 'span 2', padding: '2rem', display: 'flex', gap: '1.5rem', alignItems: 'flex-start', background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(11, 15, 25, 0.8) 100%)', border: '1px solid rgba(59, 130, 246, 0.15)' }}>
+                  <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.25)', padding: '12px', borderRadius: '12px', color: 'var(--accent-blue)', flexShrink: 0 }}>
+                    <Cpu size={28} />
                   </div>
                   <div>
-                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Browser-in-the-Loop Testing</h4>
-                    <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5' }}>
-                      Our engine launches an isolated Chromium instance to test your agent. It clicks buttons, fills forms, asks prompts, and records telemetry exactly like a human reviewer.
+                    <h4 style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 800, marginBottom: '0.5rem' }}>Browser-in-the-Loop Crawler</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.9rem', lineHeight: '1.6', margin: 0 }}>
+                      An isolated Chromium instance logs into your web interface, simulates typical human clicks, registers event inputs, and crawls dialogue pathways to verify the agent's actual responses in context.
                     </p>
                   </div>
                 </div>
 
-                {/* Pillar 2 */}
-                <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                  <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-emerald)', flexShrink: 0 }}>
-                    <Layers size={24} />
+                {/* Bento Card 2: Small Square */}
+                <div className="glass-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', border: '1px solid rgba(16, 185, 129, 0.15)' }}>
+                  <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-emerald)', width: 'fit-content' }}>
+                    <Layers size={22} />
                   </div>
                   <div>
-                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Verifiable Artifacts</h4>
-                    <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5' }}>
-                      Get solid visual proof of page audits. Review dynamic high-fidelity viewport screenshots, timing latency records, and console findings instead of standard textual logs.
+                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 800, marginBottom: '0.5rem' }}>Verifiable Proof</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.5', margin: 0 }}>
+                      Inspect high-fidelity viewport layout snapshots, timing streams, and detailed response logs instead of reading plain-text reports.
                     </p>
                   </div>
                 </div>
 
-                {/* Pillar 3 */}
-                <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                  <div style={{ background: 'rgba(244, 63, 94, 0.1)', border: '1px solid rgba(244, 63, 94, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-rose)', flexShrink: 0 }}>
-                    <Sparkles size={24} />
+                {/* Bento Card 3: Small Square */}
+                <div className="glass-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', border: '1px solid rgba(244, 63, 94, 0.15)' }}>
+                  <div style={{ background: 'rgba(244, 63, 94, 0.1)', border: '1px solid rgba(244, 63, 94, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-rose)', width: 'fit-content' }}>
+                    <Sparkles size={22} />
                   </div>
                   <div>
-                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Intuitive Visual Feedback</h4>
-                    <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5' }}>
-                      Point out anomalies visually. Click directly on captured elements to drop pulsing annotations, write instructions, and re-run targeted diagnostic sweeps.
+                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 800, marginBottom: '0.5rem' }}>Visual Pinning</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.5', margin: 0 }}>
+                      Drop feedback annotation points directly onto issues, describe chatbot pricing or delay anomalies, and request iterative corrections.
                     </p>
                   </div>
                 </div>
 
-                {/* Pillar 4 */}
-                <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                  <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '10px', borderRadius: '10px', color: 'var(--accent-amber)', flexShrink: 0 }}>
-                    <AlertTriangle size={24} />
+                {/* Bento Card 4: Wide Layout */}
+                <div className="glass-card" style={{ gridColumn: 'span 2', padding: '2rem', display: 'flex', gap: '1.5rem', alignItems: 'flex-start', background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(11, 15, 25, 0.8) 100%)', border: '1px solid rgba(245, 158, 11, 0.15)' }}>
+                  <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '12px', borderRadius: '12px', color: 'var(--accent-amber)', flexShrink: 0 }}>
+                    <AlertTriangle size={28} />
                   </div>
                   <div>
-                    <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Privacy & Security Sandboxing</h4>
-                    <p style={{ color: '#9ca3af', fontSize: '0.875rem', lineHeight: '1.5' }}>
-                      Run audits securely. Features strict routing intercepts, IP range filters, loopback connection blocking, and completely clean browser profiling for zero leak risk.
+                    <h4 style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 800, marginBottom: '0.5rem' }}>Sandboxed Request Shield</h4>
+                    <p style={{ color: '#9ca3af', fontSize: '0.9rem', lineHeight: '1.6', margin: 0 }}>
+                      Run scans safely with network sandboxing. Strict controls prevent internal network probes, loopback port calls, and personal data transmission, ensuring total privacy protection.
                     </p>
                   </div>
                 </div>
@@ -447,42 +620,47 @@ function App() {
               </div>
             </div>
 
-            {/* Target AI Problems Section */}
-            <div className="glass-card" style={{ padding: '2.5rem', marginBottom: '4rem', background: 'radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.08) 0%, rgba(17, 24, 39, 0.7) 100%)' }}>
-              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.5rem', fontWeight: 800, marginBottom: '1.5rem', color: '#fff', textAlign: 'center' }}>
-                AI Failure Scenarios We Resolve
+            {/* Target Scenarios Dashboard Grid */}
+            <div className="glass-card" style={{ padding: '2.5rem', marginBottom: '5rem', background: 'linear-gradient(180deg, rgba(17, 24, 39, 0.4) 0%, rgba(11, 15, 25, 0.8) 100%)', border: '1px solid var(--border-glass)' }}>
+              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.5rem', fontWeight: 800, marginBottom: '2.25rem', color: '#fff', textAlign: 'center' }}>
+                AI Failure Scenarios Handled
               </h3>
               
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1rem', textAlign: 'center' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1.25rem' }}>
                 
-                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
-                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>🧠</div>
-                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Hallucinations</h5>
-                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Strict factual relevance evaluations.</p>
+                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '1.5rem 1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', textAlign: 'center', transition: 'var(--transition-smooth)' }}>
+                  <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>🧠</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 800, marginBottom: '0.5rem' }}>Hallucinations</h5>
+                  <div style={{ display: 'inline-block', background: 'rgba(244, 63, 94, 0.12)', border: '1px solid rgba(244, 63, 94, 0.25)', color: '#f87171', padding: '2px 8px', borderRadius: '99px', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.5rem' }}>High Risk</div>
+                  <p style={{ color: '#9ca3af', fontSize: '0.75rem', lineHeight: '1.4', margin: 0 }}>Verifies factual statements using context evaluation.</p>
                 </div>
 
-                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
-                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>⏳</div>
-                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Latency Lags</h5>
-                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Token streaming & chain response timing audits.</p>
+                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '1.5rem 1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', textAlign: 'center', transition: 'var(--transition-smooth)' }}>
+                  <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>⏳</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 800, marginBottom: '0.5rem' }}>Latency Lags</h5>
+                  <div style={{ display: 'inline-block', background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.25)', color: '#fbbf24', padding: '2px 8px', borderRadius: '99px', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.5rem' }}>Monitor</div>
+                  <p style={{ color: '#9ca3af', fontSize: '0.75rem', lineHeight: '1.4', margin: 0 }}>Pinpoints sluggish response streams or token TTFT issues.</p>
                 </div>
 
-                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
-                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>💸</div>
-                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Token Over-Cost</h5>
-                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Context compression & redundant prompt checks.</p>
+                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '1.5rem 1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', textAlign: 'center', transition: 'var(--transition-smooth)' }}>
+                  <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>💸</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 800, marginBottom: '0.5rem' }}>Token Over-Cost</h5>
+                  <div style={{ display: 'inline-block', background: 'rgba(59, 130, 246, 0.12)', border: '1px solid rgba(59, 130, 246, 0.25)', color: '#60a5fa', padding: '2px 8px', borderRadius: '99px', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.5rem' }}>Optimize</div>
+                  <p style={{ color: '#9ca3af', fontSize: '0.75rem', lineHeight: '1.4', margin: 0 }}>Finds redundant prompts and suggests token reduction techniques.</p>
                 </div>
 
-                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
-                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>🛡️</div>
-                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Prompt Leaks</h5>
-                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Jailbreak scanning & prompt delimiters validation.</p>
+                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '1.5rem 1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', textAlign: 'center', transition: 'var(--transition-smooth)' }}>
+                  <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>🛡️</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 800, marginBottom: '0.5rem' }}>Prompt Leaks</h5>
+                  <div style={{ display: 'inline-block', background: 'rgba(244, 63, 94, 0.12)', border: '1px solid rgba(244, 63, 94, 0.25)', color: '#f87171', padding: '2px 8px', borderRadius: '99px', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.5rem' }}>Security</div>
+                  <p style={{ color: '#9ca3af', fontSize: '0.75rem', lineHeight: '1.4', margin: 0 }}>Blocks jailbreaks and prevents system prompt exposures.</p>
                 </div>
 
-                <div style={{ background: 'rgba(0,0,0,0.25)', padding: '1.25rem 0.5rem', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
-                  <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>🔄</div>
-                  <h5 style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.25rem' }}>Vector Drift</h5>
-                  <p style={{ color: '#9ca3af', fontSize: '0.7rem', lineHeight: '1.3' }}>Semantic query metrics & indexing accuracy.</p>
+                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '1.5rem 1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', textAlign: 'center', transition: 'var(--transition-smooth)' }}>
+                  <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>🔄</div>
+                  <h5 style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 800, marginBottom: '0.5rem' }}>Vector Drift</h5>
+                  <div style={{ display: 'inline-block', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.25)', color: '#34d399', padding: '2px 8px', borderRadius: '99px', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.5rem' }}>Stability</div>
+                  <p style={{ color: '#9ca3af', fontSize: '0.75rem', lineHeight: '1.4', margin: 0 }}>Measures RAG context drift and checks retrieval accuracy.</p>
                 </div>
 
               </div>
